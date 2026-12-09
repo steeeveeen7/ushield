@@ -1,0 +1,11 @@
+flowchart TD
+    UI[Main command centre] --> Demo[Browser DemoEngine]
+    Demo --> Motion[Generated vehicles and animated diversions]
+    Demo --> Timers[Timed speeding and incident stages]
+    Timers --> Fake[Local agency references and scripted priority]
+    Timers --> Responders[Animated responder markers]
+    Timers --> Export[Downloadable JSON incident package]
+    Backend[Separate FastAPI backend] --> Engine[Obstruction evidence and policy engine]
+    Engine --> Agent[Optional Tencent tool-calling agent]
+    Agent --> Approval[Human approval and field task workflow]
+    Approval --> Storage[SQLite history and field updates]

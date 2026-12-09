@@ -1,0 +1,12 @@
+flowchart TD
+    Observe[Camera observes vehicle] --> Track[Detect and maintain vehicle track]
+    Track --> Measure[Associate calibrated speed measurement]
+    Track --> Plate[Locate plate and run OCR]
+    Measure --> Check{Evidence sufficient and consistent?}
+    Plate --> Check
+    Check -->|No| Review[Collect more evidence or request review]
+    Check -->|Yes| Package[Create evidence package]
+    Package --> Upload[Upload through secure 5G connection]
+    Upload -.-> JPJ[Authorised JPJ processing]
+    JPJ --> Outcome[Receive acknowledgement and enforcement outcome]
+    Outcome --> Monitor[Track case and continued dangerous behaviour]

@@ -1,0 +1,11 @@
+flowchart TD
+    Camera[Roadside cameras] --> Edge[Edge gateway and vision processing]
+    Sensors[Radar / thermal / facility alarms] --> Edge
+    Edge -->|Event metadata and relevant clips over 5G| Platform[UShield incident platform]
+    Platform --> Agent[AI investigation and response planning]
+    Agent --> Checks[Evidence checks and authorised decisions]
+    Checks -.-> JPJ[JPJ enforcement integration]
+    Checks -.-> Emergency[NG MERS 999 coordination]
+    Emergency --> Teams[Agency dispatch and response teams]
+    Teams -->|Location and field updates over mobile network| Platform
+    Platform --> Recovery[Verify recovery and close case]

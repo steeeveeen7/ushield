@@ -1,0 +1,17 @@
+flowchart TD
+    Inputs[Camera observations and supporting sensors] --> Candidate[Create incident candidate]
+    Candidate --> Verify[Check persistence, freshness and corroboration]
+    Verify --> Confirm{Enough evidence to confirm?}
+    Confirm -->|No| Investigate[Retrieve another view or request field report]
+    Investigate --> Verify
+    Confirm -->|Yes| Classify[Classify incident and explain uncertainty]
+    Classify --> Prioritise[Assess urgency and required capabilities]
+    Prioritise --> Plan[Check available teams, routes and hospitals]
+    Plan -.-> Handoff[Authorised NG MERS 999 handoff]
+    Handoff --> Ack[Record receipt and agency acceptance]
+    Ack --> Dispatch[Agency dispatches appropriate responders]
+    Dispatch --> Arrive[Track travel and arrival]
+    Arrive --> Work[Rescue, isolation, treatment and clearance]
+    Work --> Recovery{Fresh observations and responder confirmation?}
+    Recovery -->|No| Work
+    Recovery -->|Yes| Close[Authorised reopening and final report]

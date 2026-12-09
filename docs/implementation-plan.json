@@ -1,0 +1,761 @@
+{
+  "title": "Incident agent implementation and demo plan",
+  "status": "core_implemented_external_validation_pending",
+  "updated": "2026-12-08",
+  "timezone": "Asia/Kuala_Lumpur",
+  "sources": [
+    "https://krackeddevs.com/ainxt/challenges/urban-mobility",
+    "https://krackeddevs.com/ainxt/faq",
+    "https://5gaa.org/use-case-implementations-for-sensor-data-sharing/",
+    "https://supervision.roboflow.com/latest/detection/tools/polygon_zone/"
+  ],
+  "scope": {
+    "setting": "A configured critical-access lane at a demonstration site, presented in a hospital-entrance context",
+    "primary_hazard": "Persistent access obstruction",
+    "devices": [
+      "Laptop command centre",
+      "Field officer field evidence",
+      "Field officer marshal"
+    ],
+    "runtime_provider_assumption": "Tencent-provided API; exact endpoint and capabilities still to verify",
+    "agent_count": 1,
+    "orchestration": "Persistent event-driven workflow with bounded model-selected evidence tools",
+    "decision_authority": "Code enforces constraints; operator approves a plan version; marshal submits clearance"
+  },
+  "real_and_simulated": {
+    "real": [
+      "Tencent inference when configured",
+      "Tool calls and validation",
+      "Phone evidence submission",
+      "Operator approval",
+      "Marshal assignment and acknowledgement",
+      "Checkpoint persistence",
+      "Usage accounting",
+      "Delivery acknowledgements"
+    ],
+    "simulated": [
+      "Road geometry",
+      "Background trajectories",
+      "Traffic signal phases",
+      "Pedestrian counts",
+      "Diversion capacity",
+      "Counterfactual traffic outcomes"
+    ],
+    "prohibited_claims": [
+      "Phone GPS establishes lane-level location",
+      "Random RTT is measured network latency",
+      "A replayed response is live inference",
+      "Simulator ground truth is independent corroboration",
+      "A route is universally safe",
+      "Token counts directly measure carbon emissions"
+    ]
+  },
+  "state": {
+    "hazard": [
+      "monitoring",
+      "candidate",
+      "confirmed",
+      "clearance_pending",
+      "cleared"
+    ],
+    "evidence": [
+      "sufficient",
+      "missing",
+      "stale",
+      "conflicting"
+    ],
+    "response": [
+      "none",
+      "proposed",
+      "awaiting_approval",
+      "approved",
+      "assigned",
+      "acknowledged",
+      "on_site",
+      "clearance_submitted",
+      "closed",
+      "held"
+    ],
+    "identity": [
+      "run_id",
+      "incident_id",
+      "evidence_revision",
+      "plan_version",
+      "task_id"
+    ],
+    "rules": [
+      "Stale evidence holds a response without deleting an active incident",
+      "Changed constraints invalidate pending or approved plans before further dispatch",
+      "Executed tasks retain history and receive an explicit updated instruction after review",
+      "A dispatch retry cannot create a duplicate task",
+      "Closure requires configured corroboration and marshal confirmation",
+      "A new replay must not reuse approvals or tasks from an old run"
+    ],
+    "proposal_history": [
+      "current",
+      "superseded",
+      "rejected",
+      "expired"
+    ]
+  },
+  "observations": {
+    "required_fields": [
+      "observation_id",
+      "run_id",
+      "source_id",
+      "source_type",
+      "observed_at",
+      "received_at",
+      "clock_domain",
+      "quality",
+      "payload"
+    ],
+    "clock_rule": "Keep replay time distinct from wall-clock delivery and freshness time",
+    "evaluation_rule": "Scenario names and expected verdicts are available to the replay harness and evaluator only, never the detector or model",
+    "evidence_rule": "Every agent factual claim references an observation or calculation result"
+  },
+  "tools": [
+    {
+      "name": "get_vehicle_history",
+      "kind": "read",
+      "result": "Timestamped tracks and calculated dwell"
+    },
+    {
+      "name": "get_site_context",
+      "kind": "read",
+      "result": "Zones, allowed stops and versioned site policy"
+    },
+    {
+      "name": "get_signal_history",
+      "kind": "read",
+      "result": "Observed signal phases and measured discharge across complete cycles"
+    },
+    {
+      "name": "request_field_observation",
+      "kind": "evidence_request",
+      "result": "Request ID delivered to Field officer; wait for submitted observation"
+    },
+    {
+      "name": "assess_response_options",
+      "kind": "calculation",
+      "result": "Per-option constraints, feasible alternatives, estimated traffic impact and assumptions"
+    },
+    {
+      "name": "propose_response",
+      "kind": "proposal",
+      "result": "Versioned proposal validated against current evidence and constraints"
+    }
+  ],
+  "agent_contract": {
+    "input": [
+      "Candidate incident",
+      "Compact current evidence",
+      "Missing or contradictory facts",
+      "Permitted tools",
+      "Remaining budget"
+    ],
+    "output": [
+      "Evidence references",
+      "Brief conclusion",
+      "Missing facts",
+      "Requested next action",
+      "Proposal reference when applicable"
+    ],
+    "zero_model_paths": [
+      "Normal monitoring",
+      "Routine signal wait",
+      "Basic geofence and dwell computation",
+      "Constraint arithmetic",
+      "Task delivery",
+      "Acknowledgement handling"
+    ],
+    "starting_limits_subject_to_measurement": {
+      "text_model_calls_per_incident": 5,
+      "field_evidence_requests": 2,
+      "optional_vision_calls": 1
+    },
+    "budget_rule": "Track cumulative usage across revisions and retries; reserve output budget before calls; configure provider-specific token ceilings after a measured sample",
+    "on_failure": "Keep analytics running, mark AI unavailable or budget exhausted, and hold autonomous proposals for human review",
+    "vision_dependency": "Optional; without image support, a photo is operator-reviewed evidence and the agent consumes an explicitly attributed field report"
+  },
+  "milestones": [
+    {
+      "id": "M0",
+      "name": "Runtime and device connectivity",
+      "deliverables": [
+        "Backend-only Tencent adapter",
+        "Verify structured output or tool calling",
+        "Hosted HTTPS endpoint accessible from both phones",
+        "Operator access and combined field-officer sessions",
+        "No API keys in frontend"
+      ],
+      "done_when": [
+        "One real model call succeeds and records usage",
+        "Both phones exchange an acknowledged event with the laptop",
+        "Unavailable provider is visibly reported rather than replaced with pretend live output"
+      ],
+      "status": "implemented_pending_live_provider_https_and_devices"
+    },
+    {
+      "id": "M1",
+      "name": "Observation pipeline and traffic analytics",
+      "deliverables": [
+        "Separate replay generator and detector",
+        "Persist observations and incident transitions",
+        "Calculate dwell and complete signal cycles",
+        "Derive freshness from timestamps",
+        "Keep live input separate from replay input",
+        "Remove fixed confidence and latency numbers"
+      ],
+      "done_when": [
+        "Normal movement, routine red waits outside protected access, permitted drop-off and valid zone/time-scoped noncritical stops are handled correctly; protected access has no blanket exemption.",
+        "Persistent critical-zone obstruction can become a candidate and a confirmed event",
+        "Changing only a scenario label cannot change a detector verdict",
+        "The scene and evidence panel consume the same canonical state"
+      ],
+      "status": "implemented_synthetic_regression_verified"
+    },
+    {
+      "id": "M2",
+      "name": "Bounded investigation",
+      "deliverables": [
+        "One agent with validated tools",
+        "Missing-evidence request to Field officer",
+        "Persistent wait and resume",
+        "Evidence-linked activity feed",
+        "Usage ledger and limits"
+      ],
+      "done_when": [
+        "Stale evidence causes a real request, not automatic confirmation",
+        "A submitted field observation resumes the same incident",
+        "Unknown, conflicting or timed-out evidence keeps the response held",
+        "Normal traffic uses zero LLM calls"
+      ],
+      "status": "implemented_orchestrator_tested_provider_validation_pending"
+    },
+    {
+      "id": "M3",
+      "name": "Calculated planning and approval",
+      "deliverables": [
+        "Configurable route graph and crossing limits",
+        "Deterministic candidate evaluation",
+        "Versioned proposal",
+        "Approve, reject and request revision",
+        "Invalidate proposals on material changes"
+      ],
+      "done_when": [
+        "Either B or C can be feasible depending on actual inputs",
+        "If all diversions fail, the proposal holds traffic and requests a marshal",
+        "A judge input changes the constraints and the resulting proposal",
+        "An old approval cannot dispatch a revised plan"
+      ],
+      "status": "implemented_two_schematic_routes_configurable_graph_pending"
+    },
+    {
+      "id": "M4",
+      "name": "Field execution and closure",
+      "deliverables": [
+        "Field officer task inbox",
+        "Acknowledge and on-site actions",
+        "Clearance observation",
+        "Recheck zone vacancy and resumed discharge",
+        "Idempotent task dispatch",
+        "Reconnect and reload recovery"
+      ],
+      "done_when": [
+        "Approval produces one task on Field officer",
+        "Retries do not duplicate that task",
+        "A confirmation while the lane remains occupied cannot close the incident",
+        "Valid clearance persists after subsequent telemetry updates and page reloads"
+      ],
+      "status": "implemented_local_api_verified_physical_devices_pending"
+    },
+    {
+      "id": "M5",
+      "name": "Context and measurement",
+      "deliverables": [
+        "Validated cached MET context",
+        "Conditional JPS adapter",
+        "Labelled held-out replays",
+        "Three baseline configurations",
+        "Paired impact runs",
+        "Runtime resource report"
+      ],
+      "done_when": [
+        "Every displayed result has a source, saved run or explicit assumption",
+        "Required unknown context is not treated as all clear",
+        "Provider outage does not stop local detection",
+        "Results distinguish simulated outcomes from live transport measurements"
+      ],
+      "status": "partially_implemented_external_data_and_baselines_pending"
+    },
+    {
+      "id": "M6",
+      "name": "Stage rehearsal",
+      "deliverables": [
+        "Laptop and field-phone layout check",
+        "Four-minute adaptable walkthrough",
+        "Labelled recorded backup"
+      ],
+      "done_when": [
+        "Three consecutive complete live rehearsals succeed",
+        "No horizontal scrolling on demonstration devices",
+        "All planned versus implemented claims are reconciled"
+      ],
+      "status": "pending_physical_rehearsal"
+    }
+  ],
+  "evaluation": {
+    "baselines": [
+      "Simple stop-duration alarm",
+      "Context-aware analytics without the agent",
+      "Analytics with agent-selected evidence gathering"
+    ],
+    "cases": [
+      "Normal movement",
+      "Red-light wait",
+      "Short drop-off",
+      "Authorised stop",
+      "Persistent obstruction",
+      "Stale evidence",
+      "Conflicting observations",
+      "Crossing load changes",
+      "All diversions unavailable",
+      "Lost acknowledgement",
+      "Premature clearance",
+      "Model outage or exhausted budget"
+    ],
+    "traffic_metrics": [
+      "Incident precision and recall with denominators",
+      "False alarms per nonincident run",
+      "Detection delay in replay time",
+      "Verification and response durations"
+    ],
+    "resource_metrics": [
+      "All input and output tokens including failed attempts and retries",
+      "Provider-reported usage categories",
+      "Text and vision call counts",
+      "Observed cost with model rates",
+      "Evidence bytes transferred",
+      "Actual acknowledgement RTT"
+    ],
+    "sustainability": [
+      "Compare idle vehicle-seconds integrated over identical replay horizons and demand",
+      "Include residual queues or continue until queues clear",
+      "Report extra diversion distance",
+      "Count unnecessary dispatches",
+      "Keep CO2 conversion optional and assumption-labelled"
+    ],
+    "interpretation": "Agent benefit must improve verification or operational outcomes enough to justify its additional calls"
+  },
+  "demo": {
+    "duration_assumption_seconds": 240,
+    "note": "Rehearsal target, not an organiser-confirmed pitch limit",
+    "steps": [
+      {
+        "seconds": "0-20",
+        "action": "Introduce blocked emergency-access problem and device roles",
+        "proof": "Laptop and both phones share one run ID"
+      },
+      {
+        "seconds": "20-45",
+        "action": "Replay a routine red-light stop",
+        "proof": "No false incident; zero model calls"
+      },
+      {
+        "seconds": "45-90",
+        "action": "Introduce persistent obstruction with stale corroboration",
+        "proof": "Agent requests a field observation; Field officer submits it; trace links the received evidence"
+      },
+      {
+        "seconds": "90-135",
+        "action": "Show proposed diversion; let judge change crossing occupancy or close a route",
+        "proof": "Current proposal is superseded and alternatives are recalculated"
+      },
+      {
+        "seconds": "135-195",
+        "action": "Approve current plan; Field officer acknowledges and submits clearance",
+        "proof": "Task receipt, acknowledgement and valid closure appear on laptop"
+      },
+      {
+        "seconds": "195-225",
+        "action": "Show saved paired-run impact and live resource usage",
+        "proof": "Baseline, proposed action, sample counts, token usage and transfer timestamps are inspectable"
+      },
+      {
+        "seconds": "225-240",
+        "action": "Close with operational value and next pilot step",
+        "proof": "All simulated components remain clearly labelled"
+      }
+    ],
+    "judge_controls": [
+      "Pedestrian occupancy",
+      "Route closure",
+      "Evidence delay"
+    ],
+    "fallbacks": [
+      "If field image inference is unavailable, use an attributed field observation and human-reviewed photo",
+      "If mobile coverage fails, demonstrate on Wi-Fi and disclose transport change",
+      "If runtime API fails, show held state and use an explicitly labelled recorded successful run",
+      "If stage time is shorter, remove the routine-stop segment and show its evaluation result"
+    ]
+  },
+  "schedule_recommendation": {
+    "2026-12-08": [
+      "M0",
+      "M1",
+      "Begin M2"
+    ],
+    "2026-12-09": [
+      "Finish M2",
+      "M3",
+      "M4",
+      "Integrate M5",
+      "Mentor review and begin M6"
+    ],
+    "2026-12-10_before_noon_MYT": [
+      "Freeze features",
+      "Finish M6",
+      "Capture labelled backup",
+      "Submit with buffer before noon"
+    ]
+  },
+  "deferred": [
+    "Additional hazard classes",
+    "City-wide simulation",
+    "Full SUMO integration",
+    "Autonomous signal control",
+    "Emergency-service integration",
+    "Vector database",
+    "Multiple independently chatting agents",
+    "Production deployment claims"
+  ],
+  "sensor_detection_plan": {
+    "status": "proposed_not_implemented",
+    "connectivity_role": "Local wired, Wi-Fi or other sensor links may feed a gateway; 5G connects gateway or mobile evidence devices to backend and field teams.",
+    "sensor_profiles": [
+      {
+        "id": "CAM_ACCESS_01",
+        "type": "camera_vehicle_tracks",
+        "demo": "simulated tracks with optional real clip",
+        "fields": [
+          "track_id",
+          "position_local",
+          "zone_membership",
+          "speed_ms",
+          "visible",
+          "track_quality",
+          "frame_or_clip_id"
+        ],
+        "purpose": "Primary lane occupancy and temporal persistence"
+      },
+      {
+        "id": "SIGNAL_01",
+        "type": "signal_controller",
+        "demo": "simulated",
+        "fields": [
+          "phase",
+          "phase_started_at",
+          "cycle_id",
+          "stopline_id"
+        ],
+        "purpose": "Distinguish ordinary signal waits; calculate discharge only across observed completed green intervals"
+      },
+      {
+        "id": "CROSSING_01",
+        "type": "pedestrian_counter",
+        "demo": "simulated; may derive from camera",
+        "fields": [
+          "crossing_id",
+          "pedestrian_count",
+          "occupied",
+          "count_quality"
+        ],
+        "purpose": "Evaluate pedestrian constraints for each proposed diversion"
+      },
+      {
+        "id": "RADAR_APPROACH_01",
+        "type": "radar_or_loop_detector",
+        "demo": "optional simulated source",
+        "fields": [
+          "detector_id",
+          "speed_ms",
+          "presence",
+          "passage_count"
+        ],
+        "purpose": "Additional motion and discharge evidence; retain provenance instead of treating camera-derived counts as independent"
+      },
+      {
+        "id": "PHONE_A",
+        "type": "field_observation",
+        "demo": "real submission",
+        "fields": [
+          "request_id",
+          "zone_id",
+          "reported_occupied",
+          "note",
+          "attachment_id",
+          "capture_time",
+          "location_accuracy_m"
+        ],
+        "purpose": "Resolve stale, missing or conflicting observations; phone GPS is contextual"
+      },
+      {
+        "id": "PHONE_B",
+        "type": "marshal_task_events",
+        "demo": "real submission",
+        "fields": [
+          "task_id",
+          "plan_version",
+          "acknowledged_at",
+          "on_site_at",
+          "clearance_report",
+          "attachment_id"
+        ],
+        "purpose": "Coordinate and document physical response"
+      }
+    ],
+    "configuration_not_sensors": [
+      "Zone polygons and camera calibration",
+      "Stop line and approach mapping",
+      "Versioned site permissions with time and zone scope",
+      "Route closures and capacities",
+      "Pedestrian limits and emergency-access rules"
+    ],
+    "ingestion_requirements": [
+      "Validate schema, source identity, run, sequence and units",
+      "Reject duplicate or out-of-order packets from altering dwell history",
+      "Store capture time, receive time and clock domain separately",
+      "Validate observation freshness, not just upload recency",
+      "Retain simulated and derived_from metadata",
+      "Use stable track IDs and explicit uncertainty for identity association"
+    ],
+    "starting_thresholds_for_demo_only": {
+      "stationary_speed_ms": 0.5,
+      "candidate_persistence_s": 3,
+      "verification_persistence_s": 12,
+      "clearance_vacancy_s": 5,
+      "note": "Configurable prototype choices to evaluate; not validated road-safety thresholds. Freshness limits are configured per source and expected cadence."
+    },
+    "candidate_rule": "Fresh trustworthy observation places the same stationary track inside the configured protected zone for the candidate window. Low-quality or boundary-ambiguous geometry requests verification.",
+    "verification_rule": "Sufficient recent temporal evidence or an attributed corroborating field report confirms occupancy and persistence, site rules establish that the stop is disallowed, and no material conflict remains. Queue presence is supporting evidence, never mandatory.",
+    "signal_rule": "A stop upstream of the stop line that discharges after green is normally explained by the signal; a red phase does not excuse occupation of a protected emergency zone.",
+    "permissions_rule": "A vehicle identity on an allowlist is not a blanket exemption. Check permitted zone, validity interval and emergency-access rules.",
+    "conflict_rule": "If required evidence is stale, missing or materially contradictory, keep the hazard record, mark evidence quality and hold unverified proposals. Optional-source failure alone does not discard sufficient valid evidence.",
+    "clearance_rule": "Marshal submission plus recent evidence of zone vacancy for the configured window; check resumed discharge when a queue was present. Do not manufacture vacancy evidence from the clearance button.",
+    "dummy_data_rule": "Generate observations over time rather than final dwell, failed-green, confidence or verdict fields; vary independent fault injection, latency, occlusion and noise. Shared synthetic provenance is disclosed.",
+    "network_use_cases": [
+      {
+        "case": "On-demand visual evidence",
+        "transport": "Phone or roadside gateway to backend",
+        "demo_proof": "Request ID, captured observation time, received acknowledgement, payload bytes and RTT"
+      },
+      {
+        "case": "Multi-sensor incident updates",
+        "transport": "Roadside gateway to backend",
+        "demo_proof": "Clearly simulated sensor streams, per-source freshness, sequence and delay injection"
+      },
+      {
+        "case": "Mobile task coordination",
+        "transport": "Backend to Field officer and acknowledgement back",
+        "demo_proof": "Current plan version, receipt, acknowledgement, reconnect and exactly-once task creation"
+      },
+      {
+        "case": "Adaptive evidence transfer",
+        "transport": "Metadata normally; selected snapshots or clips during investigation",
+        "demo_proof": "Measured bytes and request counts against a declared continuous-transfer baseline"
+      }
+    ],
+    "network_claim_boundaries": [
+      "No exclusive need for 5G for small low-rate sensor packets",
+      "No claim of deployed MEC, network slicing, URLLC, direct V2V or PC5 from ordinary phone HTTPS traffic",
+      "Injected delay is an experiment, not a measured 4G-versus-5G benchmark",
+      "Application RTT and provider inference latency are measured separately"
+    ],
+    "required_detection_tests": [
+      "Obstruction with no upstream queue still detected",
+      "Ordinary red stop outside protected zone suppressed",
+      "Protected-zone occupation not automatically suppressed by red signal",
+      "Zone-scoped permission checked instead of blanket vehicle exemption",
+      "Actual failed green cycles counted from observed history",
+      "Track-ID swap or poor calibration produces uncertainty",
+      "Optional sensor outage does not disable otherwise sufficient detection",
+      "Old photo uploaded now is not automatically fresh",
+      "Premature marshal clearance rejected",
+      "Route feasibility changes when crossing occupancy changes"
+    ]
+  },
+  "malaysian_public_data_research": {
+    "checked_on": "2026-12-08",
+    "integration_status": "researched_not_implemented",
+    "sources": [
+      {
+        "name": "MET Malaysia via data.gov.my",
+        "priority": "first",
+        "docs": "https://developer.data.gov.my/realtime-api/weather",
+        "endpoints": [
+          "https://api.data.gov.my/weather/forecast",
+          "https://api.data.gov.my/weather/warning"
+        ],
+        "verification": "Unauthenticated GET requests returned HTTP 200 JSON",
+        "limits": "Official documentation lists four requests per minute; forecasts daily, warnings as issued; CC BY 4.0",
+        "use": "Location- and validity-filtered environmental context; prompt field checks when relevant",
+        "boundary": "Forecast or regional warning does not prove local rain, flooding, lane occupancy or road closure"
+      },
+      {
+        "name": "JPS Public Infobanjir public telemetry",
+        "priority": "second_after_schema_validation",
+        "endpoint": "https://publicinfobanjir.water.gov.my/wp-content/themes/enlighten/data/latestreadingstrendabc.json",
+        "portal": "https://publicinfobanjir.water.gov.my/",
+        "verification": "HTTP 200; 2720 records; sampled station observation timestamp 08/12/2026 09:30",
+        "limits": "Public site backing JSON rather than a verified documented stable API; field mappings, station health and reuse terms need validation",
+        "use": "Nearby relevant catchment or station conditions can trigger a route inspection request",
+        "boundary": "A high river level alone cannot establish flooding or closure of a specific road"
+      },
+      {
+        "name": "Rapid KL GTFS Realtime via data.gov.my",
+        "priority": "optional_if_transit_context_is_in_scope",
+        "docs": "https://developer.data.gov.my/realtime-api/gtfs-realtime",
+        "endpoint": "https://api.data.gov.my/gtfs-realtime/vehicle-position/prasarana?category=rapid-bus-kl",
+        "verification": "HTTP 200; 9783-byte binary response; individual vehicle timestamps not decoded in this check",
+        "limits": "Protobuf; documented 30-second updates; occasional GPS errors; CC BY 4.0",
+        "use": "Public transport vehicles approaching an affected surrounding area",
+        "boundary": "Does not report private vehicles, ambulance positions, lane-level obstruction or total queue length"
+      },
+      {
+        "name": "LLM highway CCTV ArcGIS catalogue",
+        "priority": "exploratory",
+        "endpoint": "https://gis02.llm.gov.my/llmsmpt/rest/services/GIS_LLM/TMC/MapServer/0",
+        "verification": "Layer metadata and limited query returned records; fields include camera name, location and CCTV_URL",
+        "limits": "Catalogue availability does not establish live image access, freshness, coverage at our site or reuse rights",
+        "use": "Potential external highway camera context after validation"
+      },
+      {
+        "name": "Legacy data.gov.my flood-warning endpoint",
+        "priority": "do_not_treat_as_live_without_freshness_validation",
+        "endpoint": "https://api.data.gov.my/flood-warning",
+        "verification": "HTTP 200 but sampled record timestamp was 2024-02-23 14:45:00",
+        "boundary": "Do not interpret a retrieved historical warning as current"
+      }
+    ],
+    "integration_policy": [
+      "Fetch once on the backend and share cached structured results with devices and agent",
+      "Record retrieval time separately from source observation time and validity interval",
+      "Filter to the configured site or mapped surrounding roads and catchment",
+      "Unknown or failed context does not become an all-clear result",
+      "Use code for date filtering and thresholds; call the model only on material changes",
+      "Recorded API fixtures in a demo are visibly labelled replay"
+    ],
+    "suggested_tools": [
+      "get_weather_context",
+      "get_nearby_hydrology_context",
+      "get_nearby_transit_vehicles"
+    ],
+    "core_detection_dependency": "None of these feeds replaces local access-zone, signal or crossing observations"
+  },
+  "standout_strategy": {
+    "product_statement": "An incident agent that investigates uncertain access obstructions, evaluates response consequences, and coordinates verified clearance with measured resource use.",
+    "hero_demo": "A judge changes a route constraint after the agent proposes a response. The old proposal is superseded, new evidence or alternatives are requested as needed, and only a currently valid approved plan can reach the marshal.",
+    "core_differentiators": [
+      "Adaptive evidence gathering with inspectable tool results",
+      "Calculated response feasibility that changes with observations",
+      "Real phone evidence and acknowledgement round trips",
+      "Government context with explicit source, freshness and geographic relevance",
+      "Paired-run operational outcomes and cumulative runtime resource accounting"
+    ],
+    "selection_policy": "Apply hard access and pedestrian constraints first. Compare operational delay, idle time and extra travel only among feasible responses. Treat unresolved required facts as a request for verification, not proof of safety.",
+    "build_order": [
+      "Tencent and phone connectivity spike",
+      "Observation-driven detector and shared scene state",
+      "Persistent investigation and Field officer evidence request",
+      "Calculated alternatives, proposal invalidation and approval",
+      "Field officer acknowledgement and independently checked clearance",
+      "MET context adapter and JPS adapter with freshness and health validation",
+      "Saved evaluation, sustainability comparison, rehearsal and backup"
+    ],
+    "public_data_release_policy": {
+      "MET": "Include a backend-cached, location- and validity-filtered context card and tool. Public weather context never establishes lane occupation.",
+      "JPS": "Include only after schema, station-health, timestamp and route/catchment mapping checks. Otherwise show unavailable or unverified context and a link to the official portal.",
+      "GTFS": "Defer unless the selected demonstration site has a relevant transit approach.",
+      "LLM_CCTV": "Defer pending imagery access, freshness, coverage and reuse validation."
+    },
+    "ui_focus": {
+      "scene": "Canonical observed vehicles, zones, crossing state and the current proposal",
+      "left_stats": "Operational measurements from observations",
+      "incident_panel": "Decision, evidence gaps, current next action and source freshness",
+      "agent_activity": "Real tool calls, brief results and evidence links, with expandable details",
+      "response_panel": "Feasible options, failed constraints and current plan version",
+      "resource_panel": "On-demand outcome comparison, calls, tokens, cost, transferred bytes and actual latency",
+      "Phone_A": "Requested evidence inbox and observation/photo submission",
+      "Phone_B": "Current assignment, acknowledgement, on-site status and clearance report"
+    },
+    "resource_targets_not_results": {
+      "normal_monitoring_model_calls": 0,
+      "initial_investigation_target_text_calls": "1-3",
+      "maximum_text_calls_per_incident_including_replanning": 5,
+      "maximum_optional_vision_calls": 1,
+      "on_budget_exhaustion": "Hold unresolved proposals for human review while deterministic monitoring continues."
+    },
+    "measurement_integrity": [
+      "Do not claim fewer false alarms until the comparison is run",
+      "Show dataset size, denominators and uncertainty or limitations",
+      "Compare equal demand and horizon; include remaining queues and extra diversion distance",
+      "Keep inference latency distinct from network RTT and replay persistence",
+      "Count retries and all incident revisions in resource totals",
+      "A returned API response is not automatically fresh, geographically relevant or healthy"
+    ],
+    "release_gates": [
+      "No scenario labels or expected answers enter the detector or agent",
+      "An obstruction without an upstream queue can be detected",
+      "Normal signal waits and permitted noncritical stops are handled correctly",
+      "Required stale or conflicting evidence triggers a real field request or held response",
+      "Either diversion can pass or fail as raw constraints change",
+      "A superseded approval cannot dispatch a new plan",
+      "Retry creates exactly one marshal task",
+      "Marshal confirmation alone cannot manufacture vacant-zone evidence",
+      "Both phones reconnect into the same persisted task and incident state",
+      "Core detection remains operational when government APIs are unavailable",
+      "No unsupported probability, network, impact or carbon numbers are presented",
+      "Three consecutive complete live rehearsals succeed"
+    ],
+    "presentation_claim": "Demonstrate reliable behaviour under a live change, then show evidence and measured trade-offs. No guarantee of production road safety or hackathon placement."
+  },
+  "human_readable_authority": "../../U_SHIELD_v3_Build_Reference.md",
+  "implementation_snapshot": {
+    "date": "2026-12-08",
+    "implemented": [
+      "Observation-only detector and canonical scene state",
+      "SQLite checkpoints and observation audit",
+      "Bounded Tencent-compatible native tool loop",
+      "Field officer attributed reports and optional photo storage",
+      "Current-version manual/agent plan approval and rejection",
+      "Field officer receipt, acknowledgement, arrival and corroborated closure",
+      "Constraint changes supersede tasks; fresh vacancy inspection recovery",
+      "MET cached advisory adapter with explicit unavailability; JPS disabled",
+      "Token usage, configurable inference-cost estimate and audit export",
+      "Synthetic regression runner; real-provider validation not claimed",
+      "Closed-loop hospital response replay: security verification, marshal arrival, gated diversion, recovery and staged ambulance entry"
+    ],
+    "external_validation_pending": [
+      "Tencent endpoint/model tools and actual usage billing",
+      "HTTPS deployment and one physical field phone including 5G",
+      "Public feed connectivity and warning validity interpretation",
+      "Three experimental baselines and independently calibrated impact",
+      "Optional JPS/vision and three stage rehearsals"
+    ],
+    "test_scope": "Local regression and API smoke tests; exact latest counts in README/build handoff",
+    "verification": {
+      "backend_tests_passed": 27,
+      "synthetic_replay_cases_passed": 21,
+      "typescript": "passed",
+      "production_build": "passed; large 3D chunk warning remains; phone bundle split",
+      "live_local_api": "Passed coordinated response through ambulance arrival, including unsafe-route hold/reapproval, real role-restricted reports/approvals/tasks and observed vacancy gate",
+      "static_routes": "passed command, edge, marshal and current hashed assets",
+      "physical_devices": "not tested",
+      "real_tencent_inference": "not tested; credentials not supplied",
+      "public_weather_fetch": "unavailable from development environment; failure is explicit",
+      "browser_visual_qa": "Not completed: browser access host unavailable; project window minimized",
+      "frontend_tests_passed": 10
+    }
+  }
+}

@@ -1,0 +1,25 @@
+flowchart TD
+    A["Timestamped video and telemetry"] --> B["Fast traffic checks detect a candidate"]
+    B --> C["Investigator selects evidence tools"]
+    C --> D{"Evidence fresh and sufficient?"}
+    D -->|No| E["Request snapshot or human verification"]
+    E -->|New evidence within retry budget| C
+    E -->|Unavailable or timeout| H["Hold as unverified"]
+    D -->|Yes| F["Response Planner compares feasible actions"]
+    F --> G["Code validates crossing and access constraints"]
+    G -->|No feasible action| E
+    G -->|Feasible plan| I["Operator approves a specific plan version"]
+    I -->|Approved and still valid| J["Coordinator assigns a marshal task"]
+    I -->|Rejected or conditions changed| F
+    J --> K["Marshal acknowledges and submits clearance"]
+    K --> L{"Clearance corroborated?"}
+    L -->|No or conditions changed| C
+    L -->|Yes| M["Close incident and measure outcome"]
+    classDef source fill:#13222a,color:#d4edf5,stroke:#71b8ce
+    classDef agent fill:#272036,color:#eadbff,stroke:#b292df
+    classDef gate fill:#30251a,color:#ffe2bb,stroke:#dcaa66
+    classDef action fill:#193025,color:#d6f2df,stroke:#80bc95
+    class A,B source
+    class C,F,J agent
+    class D,E,G,H,I,L gate
+    class K,M action

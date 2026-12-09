@@ -1,0 +1,39 @@
+{"at": 1796653633.2686024, "event": "SCENARIO_STARTED", "detail": "red_light (seed 42)"}
+{"at": 1796653639.7769318, "event": "AUTOPLAY", "detail": "Started deterministic demo sequence"}
+{"at": 1796653639.7833848, "event": "SCENARIO", "detail": "normal"}
+{"at": 1796653643.3657544, "event": "SCENARIO_STARTED", "detail": "red_light (seed 42)"}
+{"at": 1796653645.5453882, "event": "SCENARIO_STARTED", "detail": "dropoff (seed 42)"}
+{"at": 1796653646.7155397, "event": "AUTOPLAY", "detail": "Started deterministic demo sequence"}
+{"at": 1796653646.7171383, "event": "SCENARIO", "detail": "normal"}
+{"at": 1796653649.415408, "event": "SCENARIO_STARTED", "detail": "obstruction (seed 42)"}
+{"at": 1796653652.9000418, "event": "SCENARIO_STARTED", "detail": "authorised_stop (seed 42)"}
+{"at": 1796653655.2840497, "event": "SCENARIO_STARTED", "detail": "reroute_trap (seed 42)"}
+{"at": 1796654709.2754297, "event": "AUTOPLAY", "detail": "Started deterministic demo sequence"}
+{"at": 1796654709.2754297, "event": "SCENARIO", "detail": "normal"}
+{"at": 1796654717.853422, "event": "SCENARIO", "detail": "red_light"}
+{"at": 1796654726.285874, "event": "SCENARIO", "detail": "obstruction"}
+{"at": 1796654734.8192046, "event": "SCENARIO", "detail": "reroute_trap"}
+{"at": 1796654743.4189503, "event": "SCENARIO", "detail": "stale_data"}
+{"at": 1796655162.8386312, "event": "SCENARIO_STARTED", "detail": "reroute_trap (seed 42)"}
+{"at": 1796655167.518951, "event": "SCENARIO_STARTED", "detail": "stale_data (seed 42)"}
+{"at": 1796655169.0046139, "event": "SCENARIO_STARTED", "detail": "authorised_stop (seed 42)"}
+{"at": 1796655170.6864064, "event": "SCENARIO_STARTED", "detail": "obstruction (seed 42)"}
+{"at": 1796655630.1063023, "event": "SCENARIO_STARTED", "detail": "red_light (seed 42)"}
+{"at": 1796655640.7182868, "event": "SCENARIO_STARTED", "detail": "reroute_trap (seed 42)"}
+{"at": 1796655643.3992815, "event": "SCENARIO_STARTED", "detail": "stale_data (seed 42)"}
+{"at": 1796655646.0568774, "event": "SCENARIO_STARTED", "detail": "authorised_stop (seed 42)"}
+{"at": 1796655648.4328399, "event": "AUTOPLAY", "detail": "Started deterministic demo sequence"}
+{"at": 1796655648.4337268, "event": "SCENARIO", "detail": "normal"}
+{"at": 1796655657.0341754, "event": "SCENARIO", "detail": "red_light"}
+{"at": 1796655665.6663876, "event": "SCENARIO", "detail": "obstruction"}
+{"at": 1796655674.255237, "event": "SCENARIO", "detail": "reroute_trap"}
+{"at": 1796655682.7880678, "event": "SCENARIO", "detail": "stale_data"}
+{"at": 1796656349.6094494, "event": "APPROVED", "detail": "Operator approved Route C / marshal response"}
+{"at": 1796657324.9442816, "event": "SCENARIO_STARTED", "detail": "stale_data (seed 42)"}
+{"at": 1796657327.5767496, "event": "SCENARIO_STARTED", "detail": "normal (seed 42)"}
+{"at": 1796657331.3705568, "event": "AUTOPLAY", "detail": "Started deterministic demo sequence"}
+{"at": 1796657331.3726468, "event": "SCENARIO", "detail": "normal"}
+{"at": 1796657339.956762, "event": "SCENARIO", "detail": "red_light"}
+{"at": 1796657348.5759954, "event": "SCENARIO", "detail": "obstruction"}
+{"at": 1796657357.2102706, "event": "SCENARIO", "detail": "reroute_trap"}
+{"at": 1796657365.8412356, "event": "SCENARIO", "detail": "stale_data"}
